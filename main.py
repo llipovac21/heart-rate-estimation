@@ -1,11 +1,13 @@
 import cv2
 from src.video import VideoReader
 from src.face_detection import FaceDetector
+from src.roi import ROIExtractor
 
 
 def main():
     video = VideoReader("data/test.mp4")
     detector = None
+    roi_extractor = ROIExtractor()
 
     try:
         detector = FaceDetector("models/face_landmarker.task")
@@ -34,11 +36,16 @@ def main():
             display_frame = frame.copy()
 
             if landmarks is not None:
-                detector.draw_landmarks(
-                    display_frame, landmarks
+
+                regions = roi_extractor.extract_regions(
+                    frame, landmarks
                 )
 
-            cv2.imshow("Face detection", display_frame)
+                roi_extractor.draw_regions(
+                    display_frame, regions
+                )
+
+            cv2.imshow("ROI detection", display_frame)
 
             frame_index += 1
 
