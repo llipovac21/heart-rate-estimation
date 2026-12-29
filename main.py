@@ -5,7 +5,35 @@ from src.video import VideoReader
 from src.face_detection import FaceDetector
 from src.roi import ROIExtractor
 from src.signal_extraction import RGBSignalExtractor
+from src.signal_processing import SignalProcessor
 
+
+def plot_processed_signals(timestamps, signals):
+
+    if not signals:
+        print("No valid processed signals.")
+        return
+
+    fig, axes = plt.subplots(
+        len(signals), 1,
+        figsize=(12, 9),
+        sharex=True,
+        squeeze=False
+    )
+
+    for ax, (name, signal) in zip(
+        axes[:, 0], signals.items()
+    ):
+
+        ax.plot(timestamps, signal, color="green")
+        ax.set_title(name)
+        ax.set_ylabel("Relative intensity")
+        ax.grid(alpha=0.3)
+
+    axes[-1, 0].set_xlabel("Time (seconds)")
+
+    plt.tight_layout()
+    plt.show()
 
 def plot_rgb_signals(timestamps, signals):
 
@@ -35,6 +63,8 @@ def plot_rgb_signals(timestamps, signals):
 
     plt.tight_layout()
     plt.show()
+
+    
 
 
 def main():
@@ -124,6 +154,19 @@ def main():
         signal_extractor.get_timestamps(),
         signal_extractor.get_signals()
     )
+
+    processor = SignalProcessor(fps)
+
+    processed_signals = processor.process_green(
+        signal_extractor.get_signals()
+    )
+
+    plot_processed_signals(
+        signal_extractor.get_timestamps(),
+        processed_signals
+    )
+
+    
 
 
 if __name__ == "__main__":
