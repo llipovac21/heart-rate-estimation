@@ -34,7 +34,16 @@ class ROIExtractor:
 
                 points.append([x, y])
 
-            polygon = np.array(points, dtype=np.int32)
+            polygon = np.array(points, dtype=np.float32)
+
+            if name == "forehead":
+
+                offset = 0.25
+
+                polygon[2] += offset * (polygon[1] - polygon[2])
+                polygon[3] += offset * (polygon[0] - polygon[3])
+
+            polygon = np.rint(polygon).astype(np.int32)
             polygon = cv2.convexHull(polygon).reshape(-1, 2)
 
             if cv2.contourArea(polygon) > 0:
