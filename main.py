@@ -1,12 +1,65 @@
 import cv2
 import matplotlib.pyplot as plt
-
+from statistics import mean, median
+from src.spectrum_fusion import SpectrumFusion
 from src.video import VideoReader
 from src.face_detection import FaceDetector
 from src.roi import ROIExtractor
 from src.signal_extraction import RGBSignalExtractor
 from src.signal_processing import SignalProcessor
 from src.heart_rate import HeartRateEstimator
+
+def plot_fused_spectrum(fusion_result):
+
+    if fusion_result is None:
+        return
+
+    fig, ax = plt.subplots(figsize=(12, 6))
+
+    frequencies = fusion_result["frequencies"]
+
+    colors = {
+        "forehead": "green",
+        "left_cheek": "blue",
+        "right_cheek": "red"
+    }
+
+    # Plot individual normalized spectra
+    for name, power in (
+        fusion_result["normalized_spectra"].items()
+    ):
+
+        ax.plot(
+            frequencies * 60,
+            power,
+            label=name,
+            color=colors.get(name),
+            alpha=0.5
+        )
+
+    # Plot fused spectrum
+    ax.plot(
+        frequencies * 60,
+        fusion_result["power"],
+        color="black",
+        linewidth=2.5,
+        label="Fused spectrum"
+    )
+
+    ax.axvline(
+        fusion_result["bpm"],
+        color="orange",
+        linestyle="--",
+        label=f'Estimated HR: {fusion_result["bpm"]:.1f} BPM'
+    )
+
+    ax.set_title("ROI Spectrum Fusion")
+    ax.set_xlabel("Heart rate (BPM)")
+    ax.set_ylabel("Normalized spectral power")
+    ax.legend()
+    ax.grid(alpha=0.3)
+
+    fig.tight_layout()
 
 
 def plot_rgb_signals(timestamps, signals):
@@ -64,6 +117,8 @@ def plot_processed_signals(timestamps, signals):
 
     fig.tight_layout()
 
+    
+
 
 def plot_frequency_spectra(results):
 
@@ -106,7 +161,7 @@ def plot_frequency_spectra(results):
 
 def main():
 
-    video = VideoReader("data/test5.mp4")
+    video = VideoReader("data/test7.mp4")
     detector = None
 
     try:
@@ -234,6 +289,36 @@ def main():
             f'{name}: {result["bpm"]:.1f} BPM'
         )
 
+      # ROI spectrum fusion
+    fusion = SpectrumFusion()
+
+    fusion_result = fusion.fuse(results)
+
+    print("\n--- Combined Heart Rate Estimation ---")
+
+    if results:
+
+        bpm_values = [
+            result["bpm"]
+            for result in results.values()
+        ]
+
+        print(f"Mean BPM: {mean(bpm_values):.1f}")
+        print(f"Median BPM: {median(bpm_values):.1f}")
+
+    if fusion_result is not None:
+
+        print(
+            f'Fused spectrum BPM: {fusion_result["bpm"]:.1f}'
+        )
+
+        print(
+            f'Used ROIs: {fusion_result["roi_count"]}'
+        )
+
+    else:
+        print("Not enough valid ROIs for spectrum fusion")
+
     # Visualize results
     plot_rgb_signals(timestamps, rgb_signals)
 
@@ -242,6 +327,8 @@ def main():
     )
 
     plot_frequency_spectra(results)
+
+    plot_fused_spectrum(fusion_result)
 
     plt.show()
 
