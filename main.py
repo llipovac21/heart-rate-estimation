@@ -106,7 +106,7 @@ def plot_frequency_spectra(results):
 
 def main():
 
-    video = VideoReader("data/test3.mp4")
+    video = VideoReader("data/test5.mp4")
     detector = None
 
     try:
@@ -117,7 +117,7 @@ def main():
         )
 
         # Initialize ROI and RGB extractors
-        roi_extractor = ROIExtractor()
+        roi_extractor = ROIExtractor(smoothing_alpha=0.1)
 
         signal_extractor = RGBSignalExtractor(
             roi_extractor
